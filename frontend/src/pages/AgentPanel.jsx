@@ -18,9 +18,17 @@ const AgentPanel = () => {
         <div className="placeholder-box">
           <h3>Status Updates</h3>
           <p>
-            Select a parcel ID to advance its status along the delivery pipeline:
-            <strong> booked → in-transit → out-for-delivery → delivered</strong>.
+            Advance parcels strictly forward along the delivery pipeline:
           </p>
+          <div className="pipeline-steps">
+            <span className="pipeline-pill">booked</span>
+            <span>→</span>
+            <span className="pipeline-pill">in-transit</span>
+            <span>→</span>
+            <span className="pipeline-pill">out-for-delivery</span>
+            <span>→</span>
+            <span className="pipeline-pill">delivered</span>
+          </div>
         </div>
       </div>
     </div>

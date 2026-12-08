@@ -78,11 +78,17 @@ const MyParcelsPage = () => {
     }
   };
 
-  // Derive filtered list at render time; keep full array in state
+  // Derive filtered list and summary counts at render time; keep full array in state
   const filteredParcels =
     statusFilter === 'All'
       ? parcels
       : parcels.filter((p) => p.status === statusFilter);
+
+  const activeCount = parcels.filter((p) =>
+    ['booked', 'in-transit', 'out-for-delivery'].includes(p.status)
+  ).length;
+  const deliveredCount = parcels.filter((p) => p.status === 'delivered').length;
+  const cancelledCount = parcels.filter((p) => p.status === 'cancelled').length;
 
   return (
     <div className="page-container">
@@ -110,6 +116,27 @@ const MyParcelsPage = () => {
           </select>
         </div>
       </div>
+
+      {!loading && !error && (
+        <div className="stats-strip">
+          <div className="stat-tile">
+            <div className="stat-label">Total Shipments</div>
+            <div className="stat-value">{parcels.length}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="stat-label">Active</div>
+            <div className="stat-value">{activeCount}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="stat-label">Delivered</div>
+            <div className="stat-value">{deliveredCount}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="stat-label">Cancelled</div>
+            <div className="stat-value">{cancelledCount}</div>
+          </div>
+        </div>
+      )}
 
       {loading && <div className="loading-box">Loading your parcels...</div>}
       {error && <div className="alert alert-error">{error}</div>}
