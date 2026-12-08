@@ -87,7 +87,13 @@ const MyParcelsPage = () => {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>My Parcels</h1>
+        <div className="page-header-title">
+          <h1>My Parcels</h1>
+          {!loading && !error && (
+            <span className="count-badge">{filteredParcels.length} shown</span>
+          )}
+        </div>
+
         <div className="filter-group">
           <label htmlFor="statusFilter">Filter by Status:</label>
           <select

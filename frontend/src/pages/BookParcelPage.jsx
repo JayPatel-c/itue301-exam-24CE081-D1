@@ -91,7 +91,7 @@ const BookParcelPage = () => {
     <div className="page-container">
       <div className="form-card">
         <h1>Book a Parcel</h1>
-        <p className="subtitle">Fill in shipment details to calculate rate and book.</p>
+        <p className="subtitle">Enter shipment details to calculate your rate and book.</p>
 
         {error && <div className="alert alert-error">{error}</div>}
         {bookedTrackingId && (
@@ -130,39 +130,43 @@ const BookParcelPage = () => {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="weightKg">Weight (kg)</label>
-            <input
-              id="weightKg"
-              type="number"
-              step="0.1"
-              min="0.1"
-              max="30"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              required
-              placeholder="e.g. 2"
-            />
-          </div>
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="weightKg">Weight (kg)</label>
+              <input
+                id="weightKg"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="30"
+                value={weightKg}
+                onChange={(e) => setWeightKg(e.target.value)}
+                required
+                placeholder="e.g. 2"
+              />
+            </div>
 
-          <div className="form-group">
-            <label htmlFor="serviceType">Service Type</label>
-            <select
-              id="serviceType"
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value)}
-            >
-              <option value="standard">Standard</option>
-              <option value="express">Express (1.5x)</option>
-            </select>
+            <div className="form-group">
+              <label htmlFor="serviceType">Service Type</label>
+              <select
+                id="serviceType"
+                value={serviceType}
+                onChange={(e) => setServiceType(e.target.value)}
+              >
+                <option value="standard">Standard</option>
+                <option value="express">Express (1.5x)</option>
+              </select>
+            </div>
           </div>
 
           <div className="estimate-banner">
-            Estimated charge: <strong>₹{estimatedCharge}</strong>
+            <span>Estimated charge:</span>
+            <strong className="estimate-amount">₹{estimatedCharge}</strong>
           </div>
+          <p className="rate-hint">Base ₹50 + ₹20/kg · Express 1.5× (rounded to nearest rupee)</p>
 
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Booking...' : 'Book Parcel'}
+            {submitting ? 'Booking...' : 'Confirm & Book Parcel'}
           </button>
         </form>
       </div>

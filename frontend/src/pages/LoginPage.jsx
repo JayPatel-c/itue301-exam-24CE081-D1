@@ -17,6 +17,12 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const switchMode = (registerMode) => {
+    setIsRegister(registerMode);
+    setError('');
+    setSuccessMsg('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -65,19 +71,36 @@ const LoginPage = () => {
   return (
     <div className="page-container">
       <div className="auth-card">
-        <h1>{isRegister ? 'Create SwiftParcel Account' : 'SwiftParcel Login'}</h1>
+        <h1>{isRegister ? 'Create Account' : 'Welcome back'}</h1>
         <p className="subtitle">
           {isRegister
-            ? 'Register to book and track your courier parcels'
-            : 'Sign in to manage your courier bookings'}
+            ? 'Register to book and track your courier parcels.'
+            : 'Sign in to your SwiftParcel account.'}
         </p>
+
+        <div className="auth-tabs" role="tablist">
+          <button
+            type="button"
+            className={`auth-tab ${!isRegister ? 'active' : ''}`}
+            onClick={() => switchMode(false)}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            className={`auth-tab ${isRegister ? 'active' : ''}`}
+            onClick={() => switchMode(true)}
+          >
+            Register
+          </button>
+        </div>
 
         {error && <div className="alert alert-error">{error}</div>}
         {successMsg && <div className="alert alert-success">{successMsg}</div>}
 
         <form onSubmit={handleSubmit} className="form-stack">
           {isRegister && (
-            <>
+            <div className="form-row">
               <div className="form-group">
                 <label htmlFor="name">Full Name</label>
                 <input
@@ -99,7 +122,7 @@ const LoginPage = () => {
                   placeholder="9876543210"
                 />
               </div>
-            </>
+            </div>
           )}
 
           <div className="form-group">
@@ -127,25 +150,9 @@ const LoginPage = () => {
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
+            {submitting ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
           </button>
         </form>
-
-        <div className="auth-toggle">
-          <button
-            type="button"
-            className="btn-link"
-            onClick={() => {
-              setIsRegister((prev) => !prev);
-              setError('');
-              setSuccessMsg('');
-            }}
-          >
-            {isRegister
-              ? 'Already have an account? Login'
-              : "Don't have an account? Register"}
-          </button>
-        </div>
       </div>
     </div>
   );
