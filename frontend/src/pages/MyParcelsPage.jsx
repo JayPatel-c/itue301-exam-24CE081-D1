@@ -47,9 +47,24 @@ const MyParcelsPage = () => {
     fetchParcels();
   }, [token, logout, navigate]);
 
+  const ALLOWED_FILTERS = ['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'];
+
+  const handleFilterChange = (value) => {
+    if (!ALLOWED_FILTERS.includes(value)) {
+      setError('Invalid status filter selected.');
+      return;
+    }
+    setError('');
+    setStatusFilter(value);
+  };
+
   const handleCancel = async (trackingId) => {
     const target = parcels.find((p) => p.trackingId === trackingId);
-    if (!target) return;
+    if (!target) {
+      setError('Selected parcel could not be found.');
+      return;
+    }
+    setError('');
 
     try {
       const res = await fetch(`${API_URL}/api/v1/parcels/${target._id}/cancel`, {
@@ -74,7 +89,11 @@ const MyParcelsPage = () => {
         prev.map((p) => (p._id === data.parcel._id ? data.parcel : p))
       );
     } catch (err) {
-      setError(err.message || 'Failed to cancel parcel');
+      setError(
+        err.message === 'Failed to fetch'
+          ? 'Unable to connect to the server. Please try again.'
+          : err.message || 'Failed to cancel parcel'
+      );
     }
   };
 
@@ -105,7 +124,7 @@ const MyParcelsPage = () => {
           <select
             id="statusFilter"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => handleFilterChange(e.target.value)}
           >
             <option value="All">All</option>
             <option value="booked">booked</option>

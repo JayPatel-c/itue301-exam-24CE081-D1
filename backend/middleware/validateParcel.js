@@ -1,17 +1,19 @@
+const CITY_REGEX = /^[a-zA-Z\s.-]{2,50}$/;
+
 const validateParcel = (req, res, next) => {
   const { destinationCity, weightKg, serviceType } = req.body;
 
-  if (typeof destinationCity !== 'string' || destinationCity.trim().length === 0) {
+  if (typeof destinationCity !== 'string' || !CITY_REGEX.test(destinationCity.trim())) {
     return res.status(400).json({
       success: false,
-      message: 'destinationCity is required and must be a non-empty string',
+      message: 'destinationCity must be 2–50 characters (letters, spaces, or hyphens)',
     });
   }
 
-  if (typeof weightKg !== 'number' || Number.isNaN(weightKg)) {
+  if (typeof weightKg !== 'number' || !Number.isFinite(weightKg) || weightKg < 0.1 || weightKg > 30) {
     return res.status(400).json({
       success: false,
-      message: 'weightKg must be a valid number',
+      message: 'weightKg must be a number between 0.1 and 30',
     });
   }
 

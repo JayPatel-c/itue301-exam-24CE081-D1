@@ -405,6 +405,25 @@ h1 {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
+.form-group input.input-error,
+.form-group select.input-error {
+  border-color: var(--danger);
+  background: #fffafa;
+}
+
+.form-group input.input-error:focus,
+.form-group select.input-error:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.field-error {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--danger);
+  margin-top: 0.1rem;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+const CITY_REGEX = /^[a-zA-Z\s.-]{2,50}$/;
+const ALLOWED_SERVICES = ['standard', 'express'];
+
 const BookParcelPage = () => {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
@@ -14,6 +17,7 @@ const BookParcelPage = () => {
   const [weightKg, setWeightKg] = useState('');
   const [serviceType, setServiceType] = useState('standard');
 
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [bookedTrackingId, setBookedTrackingId] = useState('');
@@ -21,9 +25,18 @@ const BookParcelPage = () => {
   // Derived during render, never stored in a separate state variable
   const numericWeight = parseFloat(weightKg);
   const estimatedCharge =
-    !Number.isNaN(numericWeight) && numericWeight > 0
+    !Number.isNaN(numericWeight) && numericWeight >= 0.1 && numericWeight <= 30
       ? Math.round((50 + 20 * numericWeight) * (serviceType === 'express' ? 1.5 : 1))
       : 0;
+
+  const clearFieldError = (field) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   useEffect(() => {
     const fetchHubs = async () => {
@@ -44,10 +57,47 @@ const BookParcelPage = () => {
     fetchHubs();
   }, []);
 
+  const selectedHub = hubs.find((h) => h._id === originHubId);
+
+  const validateForm = () => {
+    const errors = {};
+
+    if (!originHubId) {
+      errors.originHubId = 'Please select an origin hub.';
+    } else if (selectedHub && !selectedHub.isOperational) {
+      errors.originHubId = 'Selected hub is offline. Choose an operational hub.';
+    }
+
+    const trimmedCity = destinationCity.trim();
+    if (!trimmedCity) {
+      errors.destinationCity = 'Destination city is required.';
+    } else if (!CITY_REGEX.test(trimmedCity)) {
+      errors.destinationCity = 'Enter a valid city name (2–50 letters, spaces, or hyphens).';
+    }
+
+    if (weightKg === '' || weightKg === null) {
+      errors.weightKg = 'Weight in kg is required.';
+    } else if (Number.isNaN(numericWeight) || numericWeight < 0.1 || numericWeight > 30) {
+      errors.weightKg = 'Weight must be between 0.1 kg and 30 kg.';
+    }
+
+    if (!ALLOWED_SERVICES.includes(serviceType)) {
+      errors.serviceType = 'Service type must be standard or express.';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setBookedTrackingId('');
+
+    if (!validateForm()) {
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -59,7 +109,7 @@ const BookParcelPage = () => {
         },
         body: JSON.stringify({
           originHubId,
-          destinationCity,
+          destinationCity: destinationCity.trim(),
           weightKg: Number(weightKg),
           serviceType,
         }),
@@ -80,14 +130,17 @@ const BookParcelPage = () => {
       setDestinationCity('');
       setWeightKg('');
       setServiceType('standard');
+      setFieldErrors({});
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.message === 'Failed to fetch'
+          ? 'Unable to connect to the server. Please try again.'
+          : err.message
+      );
     } finally {
       setSubmitting(false);
     }
   };
-
-  const selectedHub = hubs.find((h) => h._id === originHubId);
 
   return (
     <div className="page-container">
@@ -103,14 +156,17 @@ const BookParcelPage = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="form-stack">
+          <form onSubmit={handleSubmit} noValidate className="form-stack">
             <div className="form-group">
               <label htmlFor="originHub">Origin Hub</label>
               <select
                 id="originHub"
+                className={fieldErrors.originHubId ? 'input-error' : ''}
                 value={originHubId}
-                onChange={(e) => setOriginHubId(e.target.value)}
-                required
+                onChange={(e) => {
+                  setOriginHubId(e.target.value);
+                  clearFieldError('originHubId');
+                }}
               >
                 <option value="">-- Select Origin Hub --</option>
                 {hubs.map((hub) => (
@@ -119,6 +175,9 @@ const BookParcelPage = () => {
                   </option>
                 ))}
               </select>
+              {fieldErrors.originHubId && (
+                <span className="field-error">{fieldErrors.originHubId}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -126,11 +185,17 @@ const BookParcelPage = () => {
               <input
                 id="destinationCity"
                 type="text"
+                className={fieldErrors.destinationCity ? 'input-error' : ''}
                 value={destinationCity}
-                onChange={(e) => setDestinationCity(e.target.value)}
-                required
+                onChange={(e) => {
+                  setDestinationCity(e.target.value);
+                  clearFieldError('destinationCity');
+                }}
                 placeholder="e.g. Mumbai"
               />
+              {fieldErrors.destinationCity && (
+                <span className="field-error">{fieldErrors.destinationCity}</span>
+              )}
             </div>
 
             <div className="form-row">
@@ -142,23 +207,36 @@ const BookParcelPage = () => {
                   step="0.1"
                   min="0.1"
                   max="30"
+                  className={fieldErrors.weightKg ? 'input-error' : ''}
                   value={weightKg}
-                  onChange={(e) => setWeightKg(e.target.value)}
-                  required
+                  onChange={(e) => {
+                    setWeightKg(e.target.value);
+                    clearFieldError('weightKg');
+                  }}
                   placeholder="e.g. 2"
                 />
+                {fieldErrors.weightKg && (
+                  <span className="field-error">{fieldErrors.weightKg}</span>
+                )}
               </div>
 
               <div className="form-group">
                 <label htmlFor="serviceType">Service Type</label>
                 <select
                   id="serviceType"
+                  className={fieldErrors.serviceType ? 'input-error' : ''}
                   value={serviceType}
-                  onChange={(e) => setServiceType(e.target.value)}
+                  onChange={(e) => {
+                    setServiceType(e.target.value);
+                    clearFieldError('serviceType');
+                  }}
                 >
                   <option value="standard">Standard</option>
                   <option value="express">Express (1.5x)</option>
                 </select>
+                {fieldErrors.serviceType && (
+                  <span className="field-error">{fieldErrors.serviceType}</span>
+                )}
               </div>
             </div>
 
@@ -177,11 +255,15 @@ const BookParcelPage = () => {
           </div>
           <div className="summary-row">
             <span>Destination</span>
-            <strong>{destinationCity || '—'}</strong>
+            <strong>{destinationCity.trim() || '—'}</strong>
           </div>
           <div className="summary-row">
             <span>Weight</span>
-            <strong>{!Number.isNaN(numericWeight) && numericWeight > 0 ? `${numericWeight} kg` : '—'}</strong>
+            <strong>
+              {!Number.isNaN(numericWeight) && numericWeight >= 0.1 && numericWeight <= 30
+                ? `${numericWeight} kg`
+                : '—'}
+            </strong>
           </div>
           <div className="summary-row">
             <span>Service Tier</span>
