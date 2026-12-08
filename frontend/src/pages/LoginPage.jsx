@@ -69,7 +69,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container auth-page">
       <div className="auth-split">
         <div className="auth-brand-panel">
           <div>

@@ -142,11 +142,19 @@ body {
 }
 
 /* Split Auth Layout */
+.auth-page {
+  min-height: calc(100vh - 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .auth-split {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
+  width: 100%;
   max-width: 920px;
-  margin: 1rem auto;
+  margin: 0 auto;
   background: var(--surface);
   border-radius: 18px;
   overflow: hidden;
